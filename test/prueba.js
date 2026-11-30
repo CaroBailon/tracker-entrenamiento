@@ -94,6 +94,16 @@ assert(ed.series.length === 2 && ed.series[0].reps === 12 && ed.series[1].peso_k
 assert(hojas.Sesiones.datos.filter((f) => f[0] === 2).length === 1, 'editar no duplica la sesión');
 assert(post({ token: T, accion: 'editar_sesion', sesion_id: 99, sesion: { energia_1a5: 3 }, series: [] }).ok === false, 'editar una sesión inexistente se rechaza');
 assert(post({ token: T, accion: 'editar_sesion', sesion_id: 2, sesion: { energia_1a5: 9 }, series: [] }).ok === false && get({ token: T, accion: 'historial', dias: 3650 }).sesiones.find((x) => x.sesion_id === 2).series.length === 2, 'si los datos son inválidos no se toca nada');
+ctx.cargarIgnitePhase2();
+let ini = get({ token: T });
+const activas = [...new Set(ini.rutinas.filter((r) => r.activa === 'SI').map((r) => r.rutina_id))];
+assert(activas.length === 7 && activas[0] === 'ig2_gluteos_cuads' && activas.includes('bici') && activas.includes('core'), 'Ignite P2: 5 rutinas nuevas + bici y core activas, en orden');
+assert(ini.rutinas.filter((r) => r.rutina_id === 'piernas_1').every((r) => r.activa === 'NO'), 'las rutinas anteriores quedan ocultas, no borradas');
+assert(ini.ejercicios.length === 29 && ini.ejercicios.some((e) => e.ejercicio_id === 'remo_un_brazo' && e.unilateral === 'SI'), 'se suman los 10 ejercicios nuevos');
+assert(ini.rutinas.find((r) => r.rutina_id === 'ig2_gluteos_cuads' && r.ejercicio_id === 'hip_thrust_1p').reps_objetivo === 8, 'reutiliza hip_thrust_1p (se conserva la progresión)');
+ctx.cargarIgnitePhase2();
+ini = get({ token: T });
+assert(ini.ejercicios.length === 29 && ini.rutinas.length === 27 + 20, 'ejecutarla dos veces no duplica nada');
 ctx.borrarRegistros();
 assert(hojas.Sesiones.datos.length === 1 && hojas.Series.datos.length === 1 && hojas.Agua.datos.length === 1, 'borrarRegistros deja solo los encabezados');
-assert(hojas.Ejercicios.datos.length === 20 && hojas.Rutinas.datos.length === 21, 'borrarRegistros no toca ejercicios ni rutinas');
+assert(hojas.Ejercicios.datos.length === 30 && hojas.Rutinas.datos.length === 48, 'borrarRegistros no toca ejercicios ni rutinas');

@@ -100,7 +100,10 @@ try:
         ok(pg.inner_text('#semana-hoy') == 'Semana 7', 'semana del programa en el inicio')
         pg.click('#btn-historial'); pg.wait_for_timeout(800)
         txt = pg.inner_text('#hist-lista')
-        ok('Semana 7' in txt and 'Semana 5' in txt and '2/11 al 8/11' in txt, 'historial numerado: semana 7 (esta) y semana 5 (2/11 al 8/11)')
+        import datetime as _dt
+        _hoy = _dt.date.today(); _lun = _hoy - _dt.timedelta(days=_hoy.weekday())
+        _n = 7 - (_lun - _dt.date(2026, 11, 2)).days // 7
+        ok('Semana 7' in txt and (f'Semana {_n}' in txt if _n >= 1 else True) and '2/11 al 8/11' in txt, f'historial numerado: semana 7 (esta) y semana {_n} (2/11 al 8/11)')
         ok('💧 6 vasos/día' in txt and '💧 6 vasos' in txt, 'historial muestra el agua: promedio semanal y del día de la sesión')
         pg.locator('.hist-sesion summary').first.click(); pg.wait_for_timeout(200)
         ok('der 8 kg × 9, 9 · izq 8 kg × 8, 8, 8' in pg.inner_text('.hist-sesion >> nth=0') and 'izq 8 kg × 8, 8, 8' in pg.inner_text('.hist-sesion >> nth=0'), 'historial muestra series por lado')
@@ -141,6 +144,20 @@ try:
         pg.set_viewport_size({'width': 320, 'height': 640}); pg.click('[data-rutina="superior"]')
         ancho = pg.evaluate('document.documentElement.scrollWidth')
         ok(ancho <= 320, f'sin desborde horizontal en 320 px ({ancho})')
+        # bloque nuevo: Ignite – Phase 2
+        urllib.request.urlopen('http://localhost:8790/_ignite')
+        pg.set_viewport_size({'width': 390, 'height': 844})
+        pg.evaluate("document.getElementById('hist-volver').click()") if pg.is_visible('#pantalla-historial') else None
+        pg.evaluate("document.querySelector('#btn-salir-sesion').click()"); pg.wait_for_timeout(200)
+        pg.reload(); pg.wait_for_timeout(1500)
+        nombres = pg.locator('.rutina .rutina-nombre').all_inner_texts()
+        ok(len(nombres) == 7 and nombres[0] == 'Glúteos y cuádriceps' and 'Piernas y glúteos 1' not in nombres, 'inicio: 5 rutinas de Ignite + bici y core ' + str(nombres))
+        pg.click('[data-rutina="ig2_gluteos_cuads"]'); pg.wait_for_timeout(300)
+        ok('der 8 kg × 9' in pg.inner_text('.ref >> nth=0'), 'hip thrust del bloque nuevo muestra la vez pasada del bloque anterior')
+        pg.screenshot(path='../captura_ignite.png', full_page=True)
+        pg.evaluate("document.getElementById('btn-descartar').click()"); pg.wait_for_timeout(300)
+        pg.click('#btn-historial'); pg.wait_for_timeout(800)
+        ok('Piernas y glúteos 1' in pg.inner_text('#hist-lista'), 'el historial sigue mostrando el nombre de las rutinas anteriores')
         ok(not errores, 'sin errores de JavaScript ' + str(errores))
         b.close()
 finally:

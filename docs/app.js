@@ -120,7 +120,8 @@
   function rutinas() {
     const grupos = {};
     datos.rutinas.forEach((r) => {
-      if (!grupos[r.rutina_id]) grupos[r.rutina_id] = { id: r.rutina_id, nombre: r.rutina, tipo: r.tipo, items: [] };
+      // activa = NO: rutina de un bloque anterior; no se ofrece en el inicio pero el historial la sigue mostrando
+      if (!grupos[r.rutina_id]) grupos[r.rutina_id] = { id: r.rutina_id, nombre: r.rutina, tipo: r.tipo, activa: r.activa !== 'NO', items: [] };
       grupos[r.rutina_id].items.push(r);
     });
     Object.values(grupos).forEach((g) => g.items.sort((a, b) => a.orden - b.orden));
@@ -152,7 +153,7 @@
     const hist = leer(K.historial, null);
     const sesiones = hist ? hist.sesiones : [];
     const hecho = hechoHoy();
-    $('lista-rutinas').innerHTML = rutinas().map((r) => {
+    $('lista-rutinas').innerHTML = rutinas().filter((r) => r.activa).map((r) => {
       const primero = r.items[0];
       const detalle = r.tipo === 'fuerza' ? r.items.length + ' ejercicios · ' + primero.series_objetivo + ' series' : primero.minutos_objetivo + ' min';
       const ok = hecho.rutinas.includes(r.id) || sesiones.some((x) => x.rutina_id === r.id && x.fecha === hoyTexto());

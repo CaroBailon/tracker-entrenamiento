@@ -15,7 +15,7 @@
 // ---------------------------------------------------------------------------
 const TABLAS = {
   Ejercicios: ['ejercicio_id', 'nombre', 'nombre_app', 'grupo_muscular', 'tipo_medida', 'unilateral', 'equipo', 'activo'],
-  Rutinas: ['rutina_id', 'rutina', 'tipo', 'orden', 'ejercicio_id', 'series_objetivo', 'reps_objetivo', 'minutos_objetivo'],
+  Rutinas: ['rutina_id', 'rutina', 'tipo', 'orden', 'ejercicio_id', 'series_objetivo', 'reps_objetivo', 'minutos_objetivo', 'activa'],
   Sesiones: ['sesion_id', 'fecha', 'rutina_id', 'duracion_min', 'energia_1a5', 'esfuerzo_1a10', 'sueno_horas', 'notas', 'registrado_en'],
   Series: ['serie_id', 'sesion_id', 'fecha', 'ejercicio_id', 'serie_n', 'lado', 'reps', 'peso_kg', 'minutos', 'distancia_km', 'volumen_kg', 'rm_estimado_kg'],
   Agua: ['registro_id', 'fecha', 'hora', 'ml'],
@@ -48,27 +48,109 @@ const EJERCICIOS = [
 
 // rutina_id, rutina, tipo, orden, ejercicio_id, series, reps, minutos
 const RUTINAS = [
-  ['piernas_1', 'Piernas y glúteos 1', 'fuerza', 1, 'hip_thrust_1p', 3, 9, ''],
-  ['piernas_1', 'Piernas y glúteos 1', 'fuerza', 2, 'estocada_atras', 3, 9, ''],
-  ['piernas_1', 'Piernas y glúteos 1', 'fuerza', 3, 'estocada_lateral', 3, 14, ''],
-  ['piernas_1', 'Piernas y glúteos 1', 'fuerza', 4, 'subida_banco', 3, 11, ''],
-  ['piernas_1', 'Piernas y glúteos 1', 'fuerza', 5, 'curl_femoral_pelota', 3, 13, ''],
-  ['piernas_1', 'Piernas y glúteos 1', 'fuerza', 6, 'elevacion_talones', 3, 11, ''],
-  ['superior', 'Tren superior', 'fuerza', 1, 'remo_abierto_alto', 3, 11, ''],
-  ['superior', 'Tren superior', 'fuerza', 2, 'elevaciones_laterales', 3, 9, ''],
-  ['superior', 'Tren superior', 'fuerza', 3, 'remo_adentro_afuera', 3, 11, ''],
-  ['superior', 'Tren superior', 'fuerza', 4, 'press_hombros', 3, 11, ''],
-  ['superior', 'Tren superior', 'fuerza', 5, 'press_pecho', 3, 11, ''],
-  ['superior', 'Tren superior', 'fuerza', 6, 'vuelos_posteriores', 3, 13, ''],
-  ['piernas_2', 'Piernas y glúteos 2', 'fuerza', 1, 'good_morning', 3, 13, ''],
-  ['piernas_2', 'Piernas y glúteos 2', 'fuerza', 2, 'sentadilla_split', 3, 11, ''],
-  ['piernas_2', 'Piernas y glúteos 2', 'fuerza', 3, 'peso_muerto_rumano', 3, 11, ''],
-  ['piernas_2', 'Piernas y glúteos 2', 'fuerza', 4, 'sentadilla_goblet', 3, 9, ''],
-  ['piernas_2', 'Piernas y glúteos 2', 'fuerza', 5, 'estocada_caminando', 3, 14, ''],
-  ['piernas_2', 'Piernas y glúteos 2', 'fuerza', 6, 'elevacion_talones', 3, 13, ''],
-  ['bici', 'Bici estática', 'cardio', 1, 'bici_estatica', 1, '', 45],
-  ['core', 'Abdominales y core', 'core', 1, 'core', 1, '', 15],
+  ['piernas_1', 'Piernas y glúteos 1', 'fuerza', 1, 'hip_thrust_1p', 3, 9, '', 'SI'],
+  ['piernas_1', 'Piernas y glúteos 1', 'fuerza', 2, 'estocada_atras', 3, 9, '', 'SI'],
+  ['piernas_1', 'Piernas y glúteos 1', 'fuerza', 3, 'estocada_lateral', 3, 14, '', 'SI'],
+  ['piernas_1', 'Piernas y glúteos 1', 'fuerza', 4, 'subida_banco', 3, 11, '', 'SI'],
+  ['piernas_1', 'Piernas y glúteos 1', 'fuerza', 5, 'curl_femoral_pelota', 3, 13, '', 'SI'],
+  ['piernas_1', 'Piernas y glúteos 1', 'fuerza', 6, 'elevacion_talones', 3, 11, '', 'SI'],
+  ['superior', 'Tren superior', 'fuerza', 1, 'remo_abierto_alto', 3, 11, '', 'SI'],
+  ['superior', 'Tren superior', 'fuerza', 2, 'elevaciones_laterales', 3, 9, '', 'SI'],
+  ['superior', 'Tren superior', 'fuerza', 3, 'remo_adentro_afuera', 3, 11, '', 'SI'],
+  ['superior', 'Tren superior', 'fuerza', 4, 'press_hombros', 3, 11, '', 'SI'],
+  ['superior', 'Tren superior', 'fuerza', 5, 'press_pecho', 3, 11, '', 'SI'],
+  ['superior', 'Tren superior', 'fuerza', 6, 'vuelos_posteriores', 3, 13, '', 'SI'],
+  ['piernas_2', 'Piernas y glúteos 2', 'fuerza', 1, 'good_morning', 3, 13, '', 'SI'],
+  ['piernas_2', 'Piernas y glúteos 2', 'fuerza', 2, 'sentadilla_split', 3, 11, '', 'SI'],
+  ['piernas_2', 'Piernas y glúteos 2', 'fuerza', 3, 'peso_muerto_rumano', 3, 11, '', 'SI'],
+  ['piernas_2', 'Piernas y glúteos 2', 'fuerza', 4, 'sentadilla_goblet', 3, 9, '', 'SI'],
+  ['piernas_2', 'Piernas y glúteos 2', 'fuerza', 5, 'estocada_caminando', 3, 14, '', 'SI'],
+  ['piernas_2', 'Piernas y glúteos 2', 'fuerza', 6, 'elevacion_talones', 3, 13, '', 'SI'],
+  ['bici', 'Bici estática', 'cardio', 1, 'bici_estatica', 1, '', 45, 'SI'],
+  ['core', 'Abdominales y core', 'core', 1, 'core', 1, '', 15, 'SI'],
 ];
+
+// ---------------------------------------------------------------------------
+// Bloque nuevo: Ignite – Phase 2 (Jessica Bickling, Alive), versión en casa, 5 días.
+// Se reutilizan los ejercicios que ya estaban en el catálogo, así se ve la progresión de peso.
+// ---------------------------------------------------------------------------
+const EJERCICIOS_IGNITE_P2 = [
+  ['remo_inclinado', 'Remo inclinado con dos mancuernas', 'Double dumbbell bent over row', 'Espalda', 'peso_reps', 'NO', 'Mancuernas', 'SI'],
+  ['curl_biceps', 'Curl de bíceps', 'Dumbbell bicep curl', 'Bíceps', 'peso_reps', 'NO', 'Mancuernas', 'SI'],
+  ['triceps_acostada', 'Tríceps acostada agarre neutro', 'Dumbbell neutral grip skullcrusher', 'Tríceps', 'peso_reps', 'NO', 'Mancuernas y banco', 'SI'],
+  ['peso_muerto_sumo', 'Peso muerto sumo', 'Dumbbell sumo deadlift', 'Glúteos', 'peso_reps', 'NO', 'Mancuerna', 'SI'],
+  ['step_up_gluteo', 'Step-up con foco en glúteo', 'Glute dominant step up', 'Glúteos', 'peso_reps', 'SI', 'Mancuernas y banco', 'SI'],
+  ['remo_un_brazo', 'Remo a un brazo', 'Single arm bent over row', 'Espalda', 'peso_reps', 'SI', 'Mancuerna', 'SI'],
+  ['estocada_caminando_db', 'Estocada caminando', 'Dumbbell walking lunge', 'Cuádriceps', 'peso_reps', 'NO', 'Mancuernas', 'SI'],
+  ['sentadilla_db', 'Sentadilla con mancuernas', 'Dumbbell squat', 'Cuádriceps', 'peso_reps', 'NO', 'Mancuernas', 'SI'],
+  ['sissy_squat', 'Sissy squat', 'Sissy squat', 'Cuádriceps', 'reps', 'NO', 'Disco', 'SI'],
+  ['circuito_abs', 'Circuito de abdominales', 'Abs circuit (AMRAP)', 'Core', 'tiempo', 'NO', 'Colchoneta', 'SI'],
+];
+
+// rutina_id, rutina, tipo, orden, ejercicio_id, series, reps, minutos (semana 1)
+const RUTINAS_IGNITE_P2 = [
+  ['ig2_gluteos_cuads', 'Glúteos y cuádriceps', 'fuerza', 1, 'hip_thrust_1p', 3, 8, ''],
+  ['ig2_gluteos_cuads', 'Glúteos y cuádriceps', 'fuerza', 2, 'estocada_atras', 3, 8, ''],
+  ['ig2_gluteos_cuads', 'Glúteos y cuádriceps', 'fuerza', 3, 'estocada_lateral', 3, 12, ''],
+  ['ig2_gluteos_cuads', 'Glúteos y cuádriceps', 'fuerza', 4, 'subida_banco', 3, 12, ''],
+  ['ig2_gluteos_cuads', 'Glúteos y cuádriceps', 'fuerza', 5, 'elevacion_talones', 4, 10, ''],
+  ['ig2_superior_a', 'Superior A', 'fuerza', 1, 'elevaciones_laterales', 3, 12, ''],
+  ['ig2_superior_a', 'Superior A', 'fuerza', 2, 'remo_inclinado', 3, 10, ''],
+  ['ig2_superior_a', 'Superior A', 'fuerza', 3, 'press_pecho', 3, 10, ''],
+  ['ig2_superior_a', 'Superior A', 'fuerza', 4, 'remo_abierto_alto', 3, 10, ''],
+  ['ig2_superior_a', 'Superior A', 'fuerza', 5, 'curl_biceps', 3, 12, ''],
+  ['ig2_superior_a', 'Superior A', 'fuerza', 6, 'triceps_acostada', 3, 12, ''],
+  ['ig2_gluteos_isquios', 'Glúteos, isquios y abdominales', 'fuerza', 1, 'peso_muerto_sumo', 3, 12, ''],
+  ['ig2_gluteos_isquios', 'Glúteos, isquios y abdominales', 'fuerza', 2, 'step_up_gluteo', 3, 10, ''],
+  ['ig2_gluteos_isquios', 'Glúteos, isquios y abdominales', 'fuerza', 3, 'peso_muerto_rumano', 3, 10, ''],
+  ['ig2_gluteos_isquios', 'Glúteos, isquios y abdominales', 'fuerza', 4, 'curl_femoral_pelota', 3, 10, ''],
+  ['ig2_gluteos_isquios', 'Glúteos, isquios y abdominales', 'fuerza', 5, 'circuito_abs', 1, '', 6],
+  ['ig2_superior_b', 'Superior B', 'fuerza', 1, 'remo_abierto_alto', 3, 8, ''],
+  ['ig2_superior_b', 'Superior B', 'fuerza', 2, 'press_hombros', 3, 10, ''],
+  ['ig2_superior_b', 'Superior B', 'fuerza', 3, 'remo_un_brazo', 3, 10, ''],
+  ['ig2_superior_b', 'Superior B', 'fuerza', 4, 'elevaciones_laterales', 3, 8, ''],
+  ['ig2_superior_b', 'Superior B', 'fuerza', 5, 'vuelos_posteriores', 3, 12, ''],
+  ['ig2_superior_b', 'Superior B', 'fuerza', 6, 'elevacion_talones', 3, 12, ''],
+  ['ig2_cuadriceps', 'Cuádriceps', 'fuerza', 1, 'curl_femoral_pelota', 3, 10, ''],
+  ['ig2_cuadriceps', 'Cuádriceps', 'fuerza', 2, 'sentadilla_goblet', 3, 8, ''],
+  ['ig2_cuadriceps', 'Cuádriceps', 'fuerza', 3, 'estocada_caminando_db', 3, 12, ''],
+  ['ig2_cuadriceps', 'Cuádriceps', 'fuerza', 4, 'sentadilla_db', 3, 10, ''],
+  ['ig2_cuadriceps', 'Cuádriceps', 'fuerza', 5, 'sissy_squat', 2, '', ''],
+];
+
+/**
+ * Ejecutar UNA vez desde el editor (elegir "cargarIgnitePhase2" y ▶ Ejecutar).
+ * Suma los ejercicios nuevos, crea las 5 rutinas de Ignite – Phase 2 y oculta las rutinas anteriores
+ * (quedan en la planilla con activa = NO, así el historial las sigue mostrando con su nombre).
+ * La bici y el core siguen activos. Se puede volver a ejecutar sin duplicar nada.
+ */
+function cargarIgnitePhase2() {
+  const hE = hoja_('Ejercicios');
+  const existentes = leerTabla_('Ejercicios').map(function (e) { return e.ejercicio_id; });
+  let nuevos = 0;
+  EJERCICIOS_IGNITE_P2.forEach(function (f) {
+    if (existentes.indexOf(f[0]) < 0) { hE.appendRow(f); nuevos++; }
+  });
+
+  const hR = hoja_('Rutinas');
+  const valores = hR.getDataRange().getValues();
+  const encabezado = TABLAS.Rutinas;
+  const siempreActivas = ['bici', 'core'];
+  const anteriores = valores.slice(1)
+    .filter(function (f) { return f[0] !== '' && String(f[0]).indexOf('ig2_') !== 0; })
+    .map(function (f) {
+      const fila = f.slice(0, 8);
+      fila.push(siempreActivas.indexOf(f[0]) >= 0 ? 'SI' : 'NO');
+      return fila;
+    });
+  const filas = [encabezado]
+    .concat(RUTINAS_IGNITE_P2.map(function (f) { return f.concat(['SI']); }))
+    .concat(anteriores.filter(function (f) { return f[8] === 'SI'; }))
+    .concat(anteriores.filter(function (f) { return f[8] === 'NO'; }));
+  if (hR.getLastRow() > 1) hR.deleteRows(2, hR.getLastRow() - 1);
+  hR.getRange(1, 1, filas.length, encabezado.length).setValues(filas);
+  Logger.log('Listo: ' + nuevos + ' ejercicios nuevos y 5 rutinas de Ignite – Phase 2. Las rutinas anteriores quedaron ocultas.');
+}
 
 const CONFIG = [
   ['meta_agua_ml', 2000, 'Meta diaria de agua, en mililitros'],
