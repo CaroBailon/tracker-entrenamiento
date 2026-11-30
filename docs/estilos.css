@@ -15,6 +15,7 @@
   --fuerza: #0f766e;  --fuerza-claro: #e6f6f3;
   --cardio: #c2410c;  --cardio-claro: #fff1e8;
   --core: #6d28d9;    --core-claro: #f3edff;
+  --movilidad: #be185d; --movilidad-claro: #fdf2f8;
   --sube: #15803d; --sube-claro: #dcfce7;
   --baja: #b45309; --baja-claro: #fef3c7;
   --radio: 16px;
@@ -124,6 +125,7 @@ input:focus, textarea:focus, button:focus-visible { outline: 3px solid var(--pri
 .tipo-fuerza { --color-tipo: var(--fuerza); --color-tipo-claro: var(--fuerza-claro); }
 .tipo-cardio { --color-tipo: var(--cardio); --color-tipo-claro: var(--cardio-claro); }
 .tipo-core   { --color-tipo: var(--core);   --color-tipo-claro: var(--core-claro); }
+.tipo-movilidad { --color-tipo: var(--movilidad); --color-tipo-claro: var(--movilidad-claro); }
 
 .aviso { background: #fff7e6; border: 1px solid #f5d38a; border-radius: 12px; padding: 8px 12px; margin: 10px 0; }
 .aviso-edicion { background: var(--core-claro); border-color: #d8c7fb; }
@@ -204,3 +206,11 @@ input:focus, textarea:focus, button:focus-visible { outline: 3px solid var(--pri
   max-width: calc(100% - 32px); box-shadow: 0 6px 20px rgba(0,0,0,.2); z-index: 10;
 }
 [hidden] { display: none !important; }
+
+/* Elegir una opción (Cardio y Movilidad) */
+.eleccion { display: flex; flex-direction: column; gap: 6px; }
+.opcion-eleccion {
+  font: inherit; text-align: left; min-height: 48px; padding: 10px 14px; cursor: pointer;
+  border: 1px solid var(--borde); border-radius: 12px; background: #fff; color: var(--texto);
+}
+.opcion-eleccion.activa { border-color: var(--color-tipo, var(--principal)); background: var(--color-tipo-claro, var(--principal-fondo)); font-weight: 700; }

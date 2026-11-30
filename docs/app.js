@@ -130,7 +130,18 @@
   const rutina = (id) => rutinas().find((r) => r.id === id);
 
   // Cada tipo de rutina con su ícono, nombre y clase de color (se repite en todas las pantallas)
-  const TIPOS = { fuerza: { icono: '🏋️', nombre: 'Fuerza' }, cardio: { icono: '🚴', nombre: 'Cardio' }, core: { icono: '🧘', nombre: 'Core' } };
+  const TIPOS = {
+    fuerza: { icono: '🏋️', nombre: 'Fuerza' }, cardio: { icono: '🚶‍♀️', nombre: 'Cardio' },
+    core: { icono: '🧘', nombre: 'Core' }, movilidad: { icono: '🤸', nombre: 'Movilidad' },
+  };
+  // Cardio y Movilidad: la rutina ofrece varias opciones y en cada sesión se registra UNA (la que se hizo)
+  const esEleccion = (r) => r.tipo !== 'fuerza' && r.items.length > 1;
+  const CON_KM = ['bici_estatica', 'caminata'];
+  const itemsDeSesion = (r) => {
+    if (!esEleccion(r)) return r.items;
+    const elegido = r.items.find((i) => i.ejercicio_id === b.eleccion) || r.items[0];
+    return [elegido];
+  };
   const tipoDe = (rutinaId) => { const r = rutina(rutinaId); return r ? r.tipo : 'fuerza'; };
 
   // Registro local de lo hecho hoy (para marcar ✓ en el inicio y recordar las horas de sueño)
@@ -155,7 +166,8 @@
     const hecho = hechoHoy();
     $('lista-rutinas').innerHTML = rutinas().filter((r) => r.activa).map((r) => {
       const primero = r.items[0];
-      const detalle = r.tipo === 'fuerza' ? r.items.length + ' ejercicios · ' + primero.series_objetivo + ' series' : primero.minutos_objetivo + ' min';
+      const detalle = r.tipo === 'fuerza' ? r.items.length + ' ejercicios · ' + primero.series_objetivo + ' series'
+        : esEleccion(r) ? r.items.length + ' opciones · ' + primero.minutos_objetivo + ' min' : primero.minutos_objetivo + ' min';
       const ok = hecho.rutinas.includes(r.id) || sesiones.some((x) => x.rutina_id === r.id && x.fecha === hoyTexto());
       const ultima = sesiones.filter((x) => x.rutina_id === r.id).map((x) => x.fecha).sort().pop();
       const estado = ok ? '✓ Hecha hoy' : ultima ? 'Última: ' + diaSemanaCorto(ultima) : 'Sin registros';
@@ -305,6 +317,7 @@
       // Lo guardado cuenta como escrito a mano: cambiar una serie no pisa las otras
       ['reps', 'peso_kg', 'minutos'].forEach((c) => { b.manual[k + '|' + c] = true; });
       maxSerie[x.ejercicio_id] = Math.max(maxSerie[x.ejercicio_id] || 0, Number(x.serie_n));
+      if (!b.eleccion) b.eleccion = x.ejercicio_id;
     });
     // Si esa vez hizo más series que el objetivo, se muestran todas
     rutina(s.rutina_id).items.forEach((item) => {
@@ -333,6 +346,7 @@
     $('pantalla-sesion').className = 'pantalla con-barra tipo-' + r.tipo;
     $('sesion-tipo').textContent = (TIPOS[r.tipo] || TIPOS.fuerza).icono + ' ' + (TIPOS[r.tipo] || TIPOS.fuerza).nombre;
     $('sesion-titulo').textContent = r.nombre;
+    $('ayuda-series').hidden = r.tipo !== 'fuerza';
     $('sesion-editando').hidden = !b.editar;
     $('sesion-editando').textContent = b.editar ? '✏️ Estás editando una sesión ya guardada. Al guardar, los cambios reemplazan lo anterior.' : '';
     $('btn-guardar').textContent = b.editar ? 'Guardar cambios' : 'Guardar sesión';
@@ -343,7 +357,15 @@
     $('sesion-inicio').textContent = b.editar ? '' : b.fecha === hoyTexto() ? 'Empezaste a las ' + horaTexto(b.inicio) : 'Cargando una sesión pasada';
 
     const totalEj = r.items.length;
-    $('sesion-ejercicios').innerHTML = r.items.map((item, idx) => {
+    if (esEleccion(r) && !r.items.some((i) => i.ejercicio_id === b.eleccion)) b.eleccion = r.items[0].ejercicio_id;
+    const selector = esEleccion(r)
+      ? '<section class="tarjeta"><h2>¿Qué hiciste?</h2><div class="eleccion">' + r.items.map((i) => {
+          const e = ejercicio(i.ejercicio_id) || { nombre: i.ejercicio_id };
+          const activa = i.ejercicio_id === b.eleccion;
+          return '<button type="button" class="opcion-eleccion' + (activa ? ' activa' : '') + '" aria-pressed="' + activa + '" data-eleccion="' + i.ejercicio_id + '">' + esc(e.nombre) + '</button>';
+        }).join('') + '</div></section>'
+      : '';
+    $('sesion-ejercicios').innerHTML = selector + itemsDeSesion(r).map((item, idx) => {
       const ej = ejercicio(item.ejercicio_id);
       if (!ej) return '';
       const lados = ej.unilateral === 'SI' ? ['D', 'I'] : [''];
@@ -404,7 +426,7 @@
     } else {
       const min = v.minutos !== undefined ? v.minutos : item.minutos_objetivo;
       inputs = campo('minutos', min, 'type="number" inputmode="numeric" min="0" max="300"') +
-        (ej.ejercicio_id === 'bici_estatica'
+        (CON_KM.includes(ej.ejercicio_id)
           ? campo('distancia_km', v.distancia_km, 'type="number" inputmode="decimal" min="0" step="0.1" placeholder="opcional"')
           : '');
     }
@@ -413,7 +435,7 @@
 
   function columnas(ej) {
     const c = ej.tipo_medida === 'peso_reps' ? ['kg', 'reps'] : ej.tipo_medida === 'reps' ? ['reps']
-      : ej.ejercicio_id === 'bici_estatica' ? ['min', 'km'] : ['min'];
+      : CON_KM.includes(ej.ejercicio_id) ? ['min', 'km'] : ['min'];
     return c.map((x) => '<span>' + x + '</span>').join('');
   }
 
@@ -433,7 +455,7 @@
   function seriesParaEnviar() {
     const r = rutina(b.rutina_id);
     const out = [];
-    r.items.forEach((item) => {
+    itemsDeSesion(r).forEach((item) => {
       const ej = ejercicio(item.ejercicio_id);
       if (!ej) return;
       const lados = ej.unilateral === 'SI' ? ['D', 'I'] : [''];
@@ -803,6 +825,7 @@
       if (!fecha || fecha > hoyTexto()) { aviso('Elegí una fecha válida (no futura)'); return; }
       corregirSesion({ accion: 'cambiar_fecha', sesion_id: Number(id), fecha: fecha }, 'Fecha corregida ✓');
     }
+    else if (t.dataset.eleccion) { b.eleccion = t.dataset.eleccion; guardar(K.borrador, b); pintarSesion(); }
     else if (t.dataset.editarSesion) editarSesion(t.dataset.editarSesion);
     else if (t.dataset.borrarSesion) {
       if (!confirm('¿Borrar esta sesión y todas sus series? No se puede deshacer.')) return;

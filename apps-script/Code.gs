@@ -152,6 +152,74 @@ function cargarIgnitePhase2() {
   Logger.log('Listo: ' + nuevos + ' ejercicios nuevos y 5 rutinas de Ignite – Phase 2. Las rutinas anteriores quedaron ocultas.');
 }
 
+// ---------------------------------------------------------------------------
+// Movilidad (sesiones de 15 min de Alive · Mindful Mobility) y Cardio sin depender de la bici.
+// En estas rutinas se elige UNA opción por sesión.
+// ---------------------------------------------------------------------------
+const EJERCICIOS_MOVILIDAD_CARDIO = [
+  ['caminata', 'Caminata', 'Walk', 'Cardio', 'tiempo', 'NO', 'Ninguno', 'SI'],
+  ['cardio_otro', 'Otro cardio', 'Other cardio', 'Cardio', 'tiempo', 'NO', 'Ninguno', 'SI'],
+  ['mov_vital', 'Vital Mobility (cadera, glúteos, isquios)', 'Vital Mobility', 'Movilidad', 'tiempo', 'NO', 'Colchoneta', 'SI'],
+  ['mov_renewal', 'Renewal Routine (hombros, espalda alta)', 'Renewal Routine', 'Movilidad', 'tiempo', 'NO', 'Colchoneta', 'SI'],
+  ['mov_agile', 'Agile Aura (torácica, oblicuos)', 'Agile Aura', 'Movilidad', 'tiempo', 'NO', 'Colchoneta', 'SI'],
+  ['mov_mind_body', 'Mind Body Balance', 'Mind Body Balance', 'Movilidad', 'tiempo', 'NO', 'Colchoneta', 'SI'],
+  ['mov_flex_flow', 'Flex and Flow', 'Flex and Flow', 'Movilidad', 'tiempo', 'NO', 'Colchoneta', 'SI'],
+  ['mov_serenity', 'Serenity Stretch (relajación)', 'Serenity Stretch', 'Movilidad', 'tiempo', 'NO', 'Ninguno', 'SI'],
+  ['mov_propia', 'Otra movilidad', 'Other mobility', 'Movilidad', 'tiempo', 'NO', 'Colchoneta', 'SI'],
+  ['tobillo_pared', 'Rodilla a la pared (tobillo)', 'Knee to wall ankle mobility', 'Movilidad', 'reps', 'SI', 'Pared', 'SI'],
+];
+
+const RUTINAS_MOVILIDAD_CARDIO = [
+  ['cardio', 'Cardio', 'cardio', 1, 'caminata', 1, '', 30],
+  ['cardio', 'Cardio', 'cardio', 2, 'bici_estatica', 1, '', 45],
+  ['cardio', 'Cardio', 'cardio', 3, 'cardio_otro', 1, '', 30],
+  ['movilidad', 'Movilidad', 'movilidad', 1, 'mov_vital', 1, '', 15],
+  ['movilidad', 'Movilidad', 'movilidad', 2, 'mov_renewal', 1, '', 15],
+  ['movilidad', 'Movilidad', 'movilidad', 3, 'mov_agile', 1, '', 15],
+  ['movilidad', 'Movilidad', 'movilidad', 4, 'mov_mind_body', 1, '', 15],
+  ['movilidad', 'Movilidad', 'movilidad', 5, 'mov_flex_flow', 1, '', 15],
+  ['movilidad', 'Movilidad', 'movilidad', 6, 'mov_serenity', 1, '', 15],
+  ['movilidad', 'Movilidad', 'movilidad', 7, 'mov_propia', 1, '', 15],
+];
+
+/**
+ * Ejecutar UNA vez desde el editor (elegir "cargarMovilidadYCardio" y ▶ Ejecutar), después de cargarIgnitePhase2.
+ * Agrega las rutinas Movilidad y Cardio (caminata, bici u otro), oculta la rutina "Bici estática" y suma
+ * "Rodilla a la pared" al principio de los días con cuádriceps. Se puede volver a ejecutar sin duplicar.
+ */
+function cargarMovilidadYCardio() {
+  const hE = hoja_('Ejercicios');
+  const existentes = leerTabla_('Ejercicios').map(function (e) { return e.ejercicio_id; });
+  EJERCICIOS_MOVILIDAD_CARDIO.forEach(function (f) { if (existentes.indexOf(f[0]) < 0) hE.appendRow(f); });
+
+  const hR = hoja_('Rutinas');
+  const encabezado = TABLAS.Rutinas;
+  const filas = hR.getDataRange().getValues().slice(1)
+    .filter(function (f) { return f[0] !== ''; })
+    .map(function (f) { const x = f.slice(0, 9); if (x[8] === '' || x[8] == null) x[8] = 'SI'; return x; })
+    // se quitan las filas que esta función agrega, para poder ejecutarla de nuevo sin duplicar
+    .filter(function (f) { return f[0] !== 'cardio' && f[0] !== 'movilidad' && f[4] !== 'tobillo_pared'; });
+  filas.forEach(function (f) { if (f[0] === 'bici') f[8] = 'NO'; });
+
+  const tobillo = function (rutinaId, nombre) { return [rutinaId, nombre, 'fuerza', 0, 'tobillo_pared', 2, 10, '', 'SI']; };
+  const ignite = filas.filter(function (f) { return String(f[0]).indexOf('ig2_') === 0; });
+  const conTobillo = [];
+  ignite.forEach(function (f, i) {
+    const primeraDeSuRutina = i === 0 || ignite[i - 1][0] !== f[0];
+    if (primeraDeSuRutina && (f[0] === 'ig2_gluteos_cuads' || f[0] === 'ig2_cuadriceps')) conTobillo.push(tobillo(f[0], f[1]));
+    conTobillo.push(f);
+  });
+  const resto = filas.filter(function (f) { return String(f[0]).indexOf('ig2_') !== 0; });
+  const todas = [encabezado]
+    .concat(conTobillo)
+    .concat(RUTINAS_MOVILIDAD_CARDIO.map(function (f) { return f.concat(['SI']); }))
+    .concat(resto.filter(function (f) { return f[8] === 'SI'; }))
+    .concat(resto.filter(function (f) { return f[8] !== 'SI'; }));
+  if (hR.getLastRow() > 1) hR.deleteRows(2, hR.getLastRow() - 1);
+  hR.getRange(1, 1, todas.length, encabezado.length).setValues(todas);
+  Logger.log('Listo: rutinas Movilidad y Cardio agregadas, "Bici estática" oculta y rodilla a la pared en los días de cuádriceps.');
+}
+
 const CONFIG = [
   ['meta_agua_ml', 2000, 'Meta diaria de agua, en mililitros'],
   ['vaso_ml', 250, 'Lo que suma el botón "+1 vaso"'],
